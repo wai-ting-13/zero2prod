@@ -1,0 +1,7 @@
+application:
+  hostname: 0.0.0.0
+  base_url: "http://127.0.0.1"
+database:
+  host: "postgres_db"
+  require_ssl: true
+redis_uri: "redis://redis_session_store:6379"

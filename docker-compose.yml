@@ -1,0 +1,76 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: app.Dockerfile
+    container_name: app
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - database
+      - redis
+  database:
+    image: postgres:18.4
+    environment:
+      POSTGRES_USER: ${DB_SUPERUSER_USERNAME}
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD}
+      DB_APPUSER_USERNAME: ${DB_APPUSER_USERNAME}
+      DB_APPUSER_PASSWORD: ${DB_APPUSER_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_SCHEMA_NAME: ${DB_SCHEMA_NAME}
+    volumes:
+      - pg-data:/var/lib/postgresql/MAJOR/docker
+      - ./postgres/init_database.sh:/docker-entrypoint-initdb.d/init_database.sh
+    container_name: ${DB_CONTAINER_NAME}
+    user: 999:999
+    ports:
+      - ${DB_PORT}:${DB_PORT}
+    command: >
+      postgres
+      -c ssl=on
+      -c ssl_cert_file=/run/secrets/postgres_crt.crt
+      -c ssl_key_file=/run/secrets/postgres_key.key
+    secrets:
+      - source: postgres_crt
+        target: postgres_crt.crt
+        uid: "999"
+        gid: "999"
+        mode: 0400
+      - source: postgres_key
+        target: postgres_key.key
+        uid: "999"
+        gid: "999"
+        mode: 0400
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${DB_SUPERUSER_USERNAME} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+  redis:
+    image: redis:8.8.0
+    container_name: ${REDIS_CONTAINER_NAME}
+    ports:
+      - "${REDIS_PORT}:${REDIS_PORT}"
+    volumes:
+      - redis-data:/data
+  sqlx_runner:
+    build:
+      context: ./postgres
+      dockerfile: sqlx_runner.Dockerfile
+    environment:
+      - DATABASE_URL=postgres://${DB_SUPERUSER_USERNAME}:${DB_SUPERUSER_PASSWORD}@${DB_CONTAINER_NAME}:${DB_PORT}/${DB_NAME}
+    depends_on:
+      database:
+        condition: service_healthy
+
+secrets:
+  postgres_crt:
+    file: ./keys/postgres.crt
+  postgres_key:
+    file: ./keys/postgres_nopass.key
+
+volumes:
+  pg-data:
+  redis-data:

@@ -1,0 +1,24 @@
+#!/bin/bash
+set -e
+
+# Create App User
+psql -U "${POSTGRES_USER}" -c "CREATE USER ${DB_APPUSER_USERNAME} WITH PASSWORD '${DB_APPUSER_PASSWORD}'"
+
+# Create Default App User Database owned by PgAdmin
+# psql -U "${POSTGRES_USER}" -c "CREATE DATABASE ${DB_APPUSER_USERNAME} OWNER ${POSTGRES_USER};"
+
+# Create App Database owned by PgAdmin
+psql -U "${POSTGRES_USER}" -c "CREATE DATABASE ${DB_NAME} OWNER ${POSTGRES_USER};"
+
+# Create schema called `newsletter` owned by PgAdmin
+psql -U "${POSTGRES_USER}" -d ${DB_NAME} -c "CREATE SCHEMA IF NOT EXISTS ${DB_SCHEMA_NAME} AUTHORIZATION ${POSTGRES_USER}";
+
+# Grant Database Access to App User
+psql -U "${POSTGRES_USER}" -d ${DB_NAME} -c "GRANT CONNECT ON DATABASE ${DB_NAME} TO ${DB_APPUSER_USERNAME};";
+
+# Grant Schema Access to App User
+psql -U "${POSTGRES_USER}" -d ${DB_NAME} -c "GRANT USAGE, CREATE ON SCHEMA ${DB_SCHEMA_NAME} TO ${DB_APPUSER_USERNAME};";
+
+# Grant Default Privilege on Tables in the Schema to App User
+psql -U "${POSTGRES_USER}" -d ${DB_NAME} -c "ALTER DEFAULT PRIVILEGES IN SCHEMA ${DB_SCHEMA_NAME} GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO ${DB_APPUSER_USERNAME};";
+psql -U "${POSTGRES_USER}" -d ${DB_NAME} -c "ALTER DEFAULT PRIVILEGES IN SCHEMA ${DB_SCHEMA_NAME} GRANT USAGE, SELECT ON SEQUENCES TO ${DB_APPUSER_USERNAME};";
