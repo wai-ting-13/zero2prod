@@ -16,14 +16,8 @@ actix-web = "4.13.0"
 actix-web-flash-messages = { version = "0.5.0", features = ["cookies"] }
 anyhow = "1.0.102"
 argon2 = { version = "0.5.3", features = ["std"] }
-base64 = "0.22.1"
 chrono = "0.4.44"
 config = "0.15.23"
-env_logger = "0.11.10"
-hex = "0.4.3"
-hmac = "0.13.0"
-htmlescape = "0.3.1"
-openssl = "0.10.81"
 quickcheck = "1.1.0"
 quickcheck_macros = "1.2.0"
 rand = "0.10.1"
@@ -31,9 +25,6 @@ reqwest = { version = "0.13.4", features = ["form", "json", "native-tls", "cooki
 secrecy = { version = "0.10.3", features = ["serde"] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
-serde_urlencoded = "0.7.1"
-sha2 = "0.11.0"
-sha3 = "0.12.0"
 sqlx = { version = "0.9.0", features = ["macros", "postgres", "runtime-tokio", "uuid", "chrono", "migrate", "tls-rustls", "tls-native-tls"], default-features = false }
 thiserror = "2.0.18"
 tokio = { version = "1.52.3", features = ["full"] }
@@ -51,5 +42,6 @@ validator = "0.20.0"
 fake = "5.1.0"
 linkify = "0.11.0"
 serde_json = "1.0.150"
+serde_urlencoded = "0.7.1"
 tokio = { version = "1.52.3", features = ["rt", "macros"] }
 wiremock = "0.6.5"
